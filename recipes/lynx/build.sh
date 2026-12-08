@@ -1,0 +1,30 @@
+PKG_CODE="SSTlynx"
+VERSION="2.9.2"
+URL="https://invisible-mirror.net/archives/lynx/tarballs/lynx2.9.2.tar.gz"
+SHA256=""
+
+build_lynx() {
+    banner "Building: lynx ${VERSION}"
+    local dest="${STAGING}/lynx"
+    rm -rf "$dest" "${WORK}/lynx2.9.2"
+
+    ensure_deps lynx
+
+    download "${URL}" "${SOURCES}/lynx2.9.2.tar.gz"
+    verify_sha256 "${SOURCES}/lynx2.9.2.tar.gz" "${SHA256}"
+    cd "$WORK" && tar xf "${SOURCES}/lynx2.9.2.tar.gz"
+
+    # lynx's HTUtils.h does `#include "ssl.h"` expecting -I to point at
+    # openssl's include dir directly.  --with-ssl= accepts the OpenSSL
+    # prefix (so configure adds $prefix/include/openssl to -I paths).
+    # Give it our sysroot's OpenSSL install prefix + the openssl/ subdir
+    # explicitly via CPPFLAGS so the bare "ssl.h" include resolves.
+    std_cross_build lynx "${WORK}/lynx2.9.2" "$dest" \
+        --with-ssl="${SYSROOT}${PREFIX}" \
+        --without-libidn \
+        --with-screen=ncurses \
+        --disable-nls \
+        CPPFLAGS="${COMMON_CPPFLAGS} -I${SYSROOT}${PREFIX}/include/openssl"
+
+    pkg_staging "${PKG_CODE}" "${VERSION}" "${dest}" "${PACKAGES_DIR}/lynx"
+}
