@@ -1,7 +1,7 @@
 PKG_CODE="SSTlynx"
 VERSION="2.9.2"
 URL="https://invisible-mirror.net/archives/lynx/tarballs/lynx2.9.2.tar.gz"
-SHA256=""
+SHA256="99f8f28f860094c533100d1cedf058c27fb242ce25e991e2d5f30ece4457a3bf"
 
 build_lynx() {
     banner "Building: lynx ${VERSION}"
