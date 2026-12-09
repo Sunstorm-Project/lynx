@@ -19,12 +19,14 @@ build_lynx() {
     # prefix (so configure adds $prefix/include/openssl to -I paths).
     # Give it our sysroot's OpenSSL install prefix + the openssl/ subdir
     # explicitly via CPPFLAGS so the bare "ssl.h" include resolves.
+    # Include the Solaris libintl declarations before Lynx defines its
+    # non-NLS gettext macro, which would expand inside the system header.
     std_cross_build lynx "${WORK}/lynx2.9.2" "$dest" \
         --with-ssl="${SYSROOT}${PREFIX}" \
         --without-libidn \
         --with-screen=ncurses \
         --disable-nls \
-        CPPFLAGS="${COMMON_CPPFLAGS} -I${SYSROOT}${PREFIX}/include/openssl"
+        CPPFLAGS="${COMMON_CPPFLAGS} -I${SYSROOT}${PREFIX}/include/openssl -include libintl.h"
 
     pkg_staging "${PKG_CODE}" "${VERSION}" "${dest}" "${PACKAGES_DIR}/lynx"
 }
